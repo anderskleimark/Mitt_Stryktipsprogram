@@ -24,7 +24,7 @@ class MainController(Controller):
             "create_own_system_view": view.create_own_system_controller,
             "competition_view": view.competition_controller,
             "match_analysis_view": view.analysis_controller,
-            "coupon_analysis_view": view.analysis_controller,
+            "coupon_analysis_view": view.coupon_analysis_controller,
             "setting_view": view.setting_controller,
 
         }

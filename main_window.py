@@ -8,6 +8,7 @@ from controllers.analysis_controller import AnalysisController
 from controllers.bet_controller import BetController
 from controllers.competition_controller import CompetitionController
 from controllers.coupon_controller import CouponController
+from controllers.coupon_analysis_controller import CouponAnalysisController
 from controllers.create_own_system_controller import CreateOwnSystemController
 from controllers.main_controller import MainController
 from controllers.match_import_controller import MatchImportController
@@ -20,6 +21,7 @@ from models.bet_model import BetModel
 from models.competition_model import CompetitionModel
 from models.country_model import CountryModel
 from models.coupon_model import CouponModel
+from models.coupon_analysis_model import CouponAnalysisModel
 from models.create_own_system_model import CreateOwnSystemModel
 from models.setting_model import SettingModel
 from models.soccer_model import SoccerModel
@@ -237,6 +239,10 @@ class MainWindow(QMainWindow):
             self.soccer_model
         )
 
+        self.coupon_analysis_model = CouponAnalysisModel(
+            self.coupon_model, self.soccer_model, self.analysis_model
+        )
+
         self.team_model = TeamModel(self.database)
         self.country_model = CountryModel(self.database)
         self.setting_model = SettingModel(self.database)
@@ -298,6 +304,11 @@ class MainWindow(QMainWindow):
             coupon_view=self.views[
                 "coupon_analysis_view"
             ]
+        )
+
+        self.coupon_analysis_controller = CouponAnalysisController(
+            self.coupon_model, self.coupon_analysis_model,
+            self.views["coupon_analysis_view"]
         )
 
         self.team_controller = TeamController(
