@@ -1,9 +1,21 @@
-from PySide6.QtCore import Signal
-from PySide6.QtWidgets import QLabel, QTableWidgetItem, QWidget
+from PySide6.QtCore import Signal, Qt
+from PySide6.QtGui import QColor
+from PySide6.QtWidgets import QComboBox, QLabel, QTableWidgetItem, QWidget
 
 from misc.base_table_widget import BaseTableWidget
 from misc.buttons import AddButton, DeleteButton, EditButton
 from widgets.base_widget import BaseWidget
+
+
+class NumericItem(QTableWidgetItem):
+    def __init__(self, value, text=None):
+        super().__init__(str(value) if text is None else text)
+        self.sort_value = value
+
+    def __lt__(self, other):
+        if isinstance(other, NumericItem):
+            return self.sort_value < other.sort_value
+        return super().__lt__(other)
 
 
 class CompetitionStandingWidget(BaseWidget):
@@ -14,18 +26,13 @@ class CompetitionStandingWidget(BaseWidget):
 
     selected_team_changed = Signal()
     selected_match_changed = Signal()
+    standings_mode_changed = Signal()
 
     # --------------------------------------------------
     # Kolumner - serietabell
     # --------------------------------------------------
 
-    STANDING_TEAM_COLUMN = 0
-    STANDING_PLAYED_COLUMN = 1
-    STANDING_WON_COLUMN = 2
-    STANDING_DRAW_COLUMN = 3
-    STANDING_LOST_COLUMN = 4
-    STANDING_GOALS_COLUMN = 5
-    STANDING_POINTS_COLUMN = 6
+    STANDING_TEAM_COLUMN = 1
 
     # --------------------------------------------------
     # Kolumner - matcher
@@ -40,15 +47,7 @@ class CompetitionStandingWidget(BaseWidget):
     # Tabellrubriker
     # --------------------------------------------------
 
-    STANDING_HEADERS = [
-        "Lag",
-        "Sp",
-        "V",
-        "O",
-        "F",
-        "Mål",
-        "Poäng"
-    ]
+    STANDING_HEADERS = ["#", "Lag", "Sp", "V", "O", "F", "GM", "IM", "MS", "P", "P/M"]
 
     MATCH_HEADERS = [
         "Datum",
@@ -74,7 +73,7 @@ class CompetitionStandingWidget(BaseWidget):
     # Paneler
     # --------------------------------------------------
 
-    LEFT_PANEL_STRETCH_FACTOR = 2
+    LEFT_PANEL_STRETCH_FACTOR = 3
     RIGHT_PANEL_STRETCH_FACTOR = 2
 
     def __init__(self):
@@ -87,6 +86,7 @@ class CompetitionStandingWidget(BaseWidget):
         # Objekt
         self.standings_table = None
         self.team_info_label = None
+        self.selected_team_id = None
         self.played_label = None
         self.goals_label = None
         self.goal_difference_label = None
@@ -112,7 +112,7 @@ class CompetitionStandingWidget(BaseWidget):
             statistik, lagets matcher och matchkontroller.
         """
 
-        main_layout = self.create_horizontal_layout(spacing=30)
+        main_layout = self.create_horizontal_layout(spacing=18)
 
         # --------------------------------------------------
         # Paneler
@@ -150,6 +150,13 @@ class CompetitionStandingWidget(BaseWidget):
         layout = self.create_vertical_layout(parent=widget)
 
         layout.addWidget(QLabel(self.LABEL_STANDINGS))
+        self.standings_mode = QComboBox()
+        for label, mode in [("Totalt", "all"), ("Hemma", "home"),
+                            ("Borta", "away"), ("Form – 5 matcher", "form5"),
+                            ("Form – 10 matcher", "form10")]:
+            self.standings_mode.addItem(label, mode)
+        self.standings_mode.setToolTip("Form avser senaste daterade färdigspelade matcher per lag i säsongen.")
+        layout.addWidget(self.standings_mode)
 
         self.standings_table = BaseTableWidget(
             readonly=True,
@@ -157,16 +164,12 @@ class CompetitionStandingWidget(BaseWidget):
         )
 
         self.standings_table.set_wide_column(self.STANDING_TEAM_COLUMN)
-        self.standings_table.set_narrow_columns(
-            [
-                self.STANDING_PLAYED_COLUMN,
-                self.STANDING_WON_COLUMN,
-                self.STANDING_DRAW_COLUMN,
-                self.STANDING_LOST_COLUMN,
-                self.STANDING_GOALS_COLUMN,
-                self.STANDING_POINTS_COLUMN
-            ]
-        )
+        self.standings_table.set_narrow_columns([0, *range(2, 11)])
+        for col, label in enumerate(["Placering", "Lag", "Spelade matcher", "Vinster", "Oavgjorda", "Förluster", "Gjorda mål", "Insläppta mål", "Målskillnad", "Poäng", "Poäng per match"]):
+            self.standings_table.horizontalHeaderItem(col).setToolTip(label)
+        self.standings_table.verticalHeader().hide()
+        self.standings_table.setSortingEnabled(True)
+        self.standings_table.sortItems(0, Qt.SortOrder.AscendingOrder)
 
         layout.addWidget(
             self.standings_table,
@@ -297,6 +300,8 @@ class CompetitionStandingWidget(BaseWidget):
             Vidarebefordrar ändringar av markering
             i serietabellen och matchtabellen.
         """
+        self.standings_mode.currentIndexChanged.connect(
+            lambda _: self.standings_mode_changed.emit())
         self.standings_table.itemSelectionChanged.connect(
             self.selected_team_changed.emit)
 
@@ -330,79 +335,37 @@ class CompetitionStandingWidget(BaseWidget):
             Uppdaterar serietabellen med
             aktuell lagstatistik.
         """
-        self.standings_table.blockSignals(True)
-
-        self.standings_table.clearContents()
-        self.standings_table.setRowCount(len(standings))
-
-        # --------------------------------------------------
-        # Fyll tabellen
-        # --------------------------------------------------
-        for row, standing in enumerate(
-            standings
-        ):
-            self.standings_table.setItem(
-                row,
-                self.STANDING_TEAM_COLUMN,
-                QTableWidgetItem(standing.team.display_name)
-            )
-
-            self.standings_table.setItem(
-                row,
-                self.STANDING_PLAYED_COLUMN,
-                QTableWidgetItem(str(standing.played))
-            )
-
-            self.standings_table.setItem(
-                row,
-                self.STANDING_WON_COLUMN,
-                QTableWidgetItem(str(standing.wins))
-            )
-
-            self.standings_table.setItem(
-                row,
-                self.STANDING_DRAW_COLUMN,
-                QTableWidgetItem(str(standing.draws))
-            )
-
-            self.standings_table.setItem(
-                row,
-                self.STANDING_LOST_COLUMN,
-                QTableWidgetItem(str(standing.losses))
-            )
-
-            self.standings_table.setItem(
-                row,
-                self.STANDING_GOALS_COLUMN,
-                QTableWidgetItem(
-                    f"{standing.goals_for} – "
-                    f"{standing.goals_against}"
-                )
-            )
-
-            self.standings_table.setItem(
-                row,
-                self.STANDING_POINTS_COLUMN,
-                QTableWidgetItem(str(standing.points))
-            )
-
-        # --------------------------------------------------
-        # Bredd på kolumnerna
-        # --------------------------------------------------
-
-        self.standings_table.set_wide_column(self.STANDING_TEAM_COLUMN)
-        self.standings_table.set_narrow_columns(
-            [
-                self.STANDING_PLAYED_COLUMN,
-                self.STANDING_WON_COLUMN,
-                self.STANDING_DRAW_COLUMN,
-                self.STANDING_LOST_COLUMN,
-                self.STANDING_GOALS_COLUMN,
-                self.STANDING_POINTS_COLUMN
-            ]
-        )
-
-        self.standings_table.blockSignals(False)
+        table = self.standings_table
+        header = table.horizontalHeader()
+        column, order = header.sortIndicatorSection(), header.sortIndicatorOrder()
+        table.blockSignals(True)
+        try:
+            table.setSortingEnabled(False)
+            table.clearContents()
+            table.setRowCount(len(standings))
+            for row, standing in enumerate(standings):
+                ppm = standing.points / standing.played if standing.played else -1
+                team = QTableWidgetItem(standing.team.display_name)
+                team.setData(Qt.ItemDataRole.UserRole, row)
+                team.setToolTip(standing.team.display_name)
+                items = [NumericItem(row + 1), team, NumericItem(standing.played),
+                         NumericItem(standing.wins), NumericItem(standing.draws),
+                         NumericItem(standing.losses), NumericItem(standing.goals_for),
+                         NumericItem(standing.goals_against),
+                         NumericItem(standing.goals_for - standing.goals_against),
+                         NumericItem(standing.points),
+                         NumericItem(ppm, f"{ppm:.2f}".replace(".", ",") if ppm >= 0 else "–")]
+                for col, item in enumerate(items):
+                    if col != self.STANDING_TEAM_COLUMN:
+                        item.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
+                    table.setItem(row, col, item)
+                for col, color in [(3, "#86d9a1"), (4, "#e4cf8a"), (5, "#f2a0a0")]:
+                    items[col].setForeground(QColor(color))
+            table.setSortingEnabled(True)
+            table.sortItems(column if column >= 0 else 0, order)
+            table.clearSelection()
+        finally:
+            table.blockSignals(False)
 
     def update_team_statistics(
         self,
@@ -413,6 +376,7 @@ class CompetitionStandingWidget(BaseWidget):
             det valda laget.
         """
         self.team_info_label.setText(standing.team.display_name)
+        self.selected_team_id = standing.team.id
         self.played_label.setText(str(standing.played))
 
         self.goals_label.setText(
@@ -461,11 +425,15 @@ class CompetitionStandingWidget(BaseWidget):
             if match.home_score is not None and match.away_score is not None:
                 result = f"{match.home_score} – {match.away_score}"
 
-            self.team_matches_table.setItem(
-                row,
-                self.MATCH_RESULT_COLUMN,
-                QTableWidgetItem(result)
-            )
+            item = QTableWidgetItem(result)
+            item.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
+            if result and self.selected_team_id in (match.home_team.id, match.away_team.id):
+                diff = match.home_score - match.away_score
+                if match.away_team.id == self.selected_team_id:
+                    diff = -diff
+                item.setForeground(QColor("#86d9a1" if diff > 0 else "#f2a0a0" if diff < 0 else "#e4cf8a"))
+                item.setToolTip("Vinst" if diff > 0 else "Förlust" if diff < 0 else "Oavgjort")
+            self.team_matches_table.setItem(row, self.MATCH_RESULT_COLUMN, item)
 
         self.team_matches_table.set_narrow_columns(
             [
@@ -517,7 +485,9 @@ class CompetitionStandingWidget(BaseWidget):
             Returnerar vald rad i
             serietabellen.
         """
-        return self.standings_table.get_selected_row()
+        row = self.standings_table.get_selected_row()
+        item = self.standings_table.item(row, self.STANDING_TEAM_COLUMN) if row >= 0 else None
+        return item.data(Qt.ItemDataRole.UserRole) if item is not None else -1
 
     def get_selected_match_row(self):
         """
@@ -534,7 +504,11 @@ class CompetitionStandingWidget(BaseWidget):
             Markerar angiven rad
             i serietabellen.
         """
-        self.standings_table.selectRow(row)
+        for visual_row in range(self.standings_table.rowCount()):
+            item = self.standings_table.item(visual_row, self.STANDING_TEAM_COLUMN)
+            if item is not None and item.data(Qt.ItemDataRole.UserRole) == row:
+                self.standings_table.selectRow(visual_row)
+                break
 
     def clear_selection(self):
         """
@@ -549,6 +523,7 @@ class CompetitionStandingWidget(BaseWidget):
             Rensar informationen och matchlistan
             för det valda laget.
         """
+        self.selected_team_id = None
         self.team_info_label.setText("Laginformation")
 
         self.played_label.setText("-")

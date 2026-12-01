@@ -99,93 +99,47 @@ class SoccerModel(Model):
         """
         return self.database.season_repository.get_seasons(competition_id)
 
-    def get_standings(
-        self,
-        *,
-        teams: list["Team"],
-        matches: list["SoccerMatch"]
-    ):
-        """
-        Beräknar den aktuella serietabellen.
+    def get_standings(self, *, teams, matches, venue="all", last_n=None):
+        """Beräkna tabellen för vald spelplats och antal matcher per lag."""
+        if venue not in ("all", "home", "away"):
+            raise ValueError("Ogiltig spelplats")
+        if last_n is not None and last_n <= 0:
+            raise ValueError("Antalet matcher måste vara positivt")
 
-        Tar emot en lista med lag och en lista med matcher
-        och returnerar en sorterad lista med Standing-objekt.
-        """
+        standings = {team.id: Standing(team, 0, 0, 0, 0, 0, 0, 0)
+                     for team in teams}
+        completed = [match for match in matches
+                     if match.home_score is not None and match.away_score is not None
+                     and match.home_team.id in standings and match.away_team.id in standings]
+        if last_n is not None:
+            # Odaterade matcher kan inte ingå i en kronologisk formtabell.
+            completed = sorted((m for m in completed if m.match_date is not None),
+                               key=lambda m: (m.match_date, m.id), reverse=True)
 
-        standings = {}
-
-        # Skapa en tom tabell för alla lag
-        for team in teams:
-            standings[team.id] = Standing(
-                team=team,
-                played=0,
-                wins=0,
-                draws=0,
-                losses=0,
-                goals_for=0,
-                goals_against=0,
-                points=0
-            )
-
-        # Lägg till matchresultat
-        for match in matches:
-
-            home_id = match.home_team.id
-            away_id = match.away_team.id
-
-            # Hoppa över matcher där något lag saknas
-            if home_id not in standings or away_id not in standings:
-                continue
-
-            home_score = match.home_score
-            away_score = match.away_score
-
-            # Hoppa över ospelade matcher
-            if home_score is None or away_score is None:
-                continue
-
-            home = standings[home_id]
-            away = standings[away_id]
-
-            home.played += 1
-            away.played += 1
-
-            home.goals_for += home_score
-            home.goals_against += away_score
-
-            away.goals_for += away_score
-            away.goals_against += home_score
-
-            if home_score > away_score:
-                home.wins += 1
-                home.points += 3
-                away.losses += 1
-
-            elif away_score > home_score:
-                away.wins += 1
-                away.points += 3
-                home.losses += 1
-
+        def add_result(standing, goals_for, goals_against):
+            if last_n is not None and standing.played >= last_n:
+                return
+            standing.played += 1
+            standing.goals_for += goals_for
+            standing.goals_against += goals_against
+            if goals_for > goals_against:
+                standing.wins += 1
+                standing.points += 3
+            elif goals_for == goals_against:
+                standing.draws += 1
+                standing.points += 1
             else:
-                home.draws += 1
-                away.draws += 1
-                home.points += 1
-                away.points += 1
+                standing.losses += 1
 
-        # Gör om dictionaryn till en lista
-        result = list(standings.values())
+        for match in completed:
+            if venue in ("all", "home"):
+                add_result(standings[match.home_team.id], match.home_score, match.away_score)
+            if venue in ("all", "away"):
+                add_result(standings[match.away_team.id], match.away_score, match.home_score)
 
-        # Sortera tabellen
-        result.sort(
-            key=lambda standing: (
-                standing.points,
-                standing.goals_for - standing.goals_against,
-                standing.goals_for
-            ),
-            reverse=True
-        )
-
-        return result
+        return sorted(standings.values(), key=lambda s: (
+            s.points, s.goals_for - s.goals_against, s.goals_for
+        ), reverse=True)
 
     def add_match(
         self,
