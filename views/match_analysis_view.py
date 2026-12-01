@@ -3,12 +3,9 @@ from PySide6.QtWidgets import QFrame, QStackedWidget, QWidget
 
 from mvc import View
 from widgets.analysis_navigation_widget import AnalysisNavigationWidget
-from widgets.dixon_coles_widget import DixonColesWidget
 from widgets.form_widget import FormWidget
 from widgets.match_selection_widget import MatchSelectionWidget
 from widgets.match_statistics_widget import MatchStatisticsWidget
-from widgets.odds_analysis_widget import OddsAnalysisWidget
-from widgets.probability_widget import ProbabilityWidget
 
 
 class MatchAnalysisView(View):
@@ -16,8 +13,7 @@ class MatchAnalysisView(View):
         Vy för att visa och hantera analys av en fotbollsmatch.
 
         Vyn innehåller matchval, separata analyssidor
-        för statistik, Dixon-Coles, sannolikheter och
-        odds samt navigering mellan analyssidorna.
+        för statistik och form samt navigering mellan analyssidorna.
     """
 
     # --------------------------------------------------
@@ -33,9 +29,6 @@ class MatchAnalysisView(View):
     clear_clicked = Signal()
 
     statistics_clicked = Signal()
-    dixon_coles_clicked = Signal()
-    probability_clicked = Signal()
-    odds_clicked = Signal()
     form_clicked = Signal()
 
     # --------------------------------------------------
@@ -58,9 +51,6 @@ class MatchAnalysisView(View):
 
         # Sidor/widgets
         self.statistics_widget = None
-        self.dixon_coles_widget = None
-        self.probability_widget = None
-        self.odds_analysis_widget = None
         self.form_widget = None
 
         self.layout = self.create_main_layout()
@@ -113,13 +103,7 @@ class MatchAnalysisView(View):
         self.navigation_widget.statistics_clicked.connect(
             self.statistics_clicked.emit)
 
-        self.navigation_widget.dixon_coles_clicked.connect(
-            self.dixon_coles_clicked.emit)
 
-        self.navigation_widget.probability_clicked.connect(
-            self.probability_clicked.emit)
-
-        self.navigation_widget.odds_clicked.connect(self.odds_clicked.emit)
         self.navigation_widget.form_clicked.connect(self.form_clicked.emit)
 
     # --------------------------------------------------
@@ -150,9 +134,6 @@ class MatchAnalysisView(View):
         self.analysis_stack = QStackedWidget()
 
         self.create_statistics_page()
-        self.create_dixon_coles_page()
-        self.create_probability_page()
-        self.create_odds_page()
         self.create_form_page()
 
         layout.addWidget(self.analysis_stack)
@@ -169,27 +150,6 @@ class MatchAnalysisView(View):
         self.statistics_widget = MatchStatisticsWidget()
         self.analysis_stack.addWidget(self.statistics_widget)
 
-    def create_dixon_coles_page(self):
-        """
-            Skapar sidan för Dixon-Coles-analys.
-        """
-
-        self.dixon_coles_widget = DixonColesWidget()
-        self.analysis_stack.addWidget(self.dixon_coles_widget)
-
-    def create_probability_page(self):
-        """
-            Skapar sidan för sannolikhetsanalys.
-        """
-        self.probability_widget = ProbabilityWidget()
-        self.analysis_stack.addWidget(self.probability_widget)
-
-    def create_odds_page(self):
-        """
-            Skapar sidan för oddsanalys.
-        """
-        self.odds_analysis_widget = OddsAnalysisWidget()
-        self.analysis_stack.addWidget(self.odds_analysis_widget)
 
     def create_form_page(self):
         """
@@ -208,23 +168,6 @@ class MatchAnalysisView(View):
         """
         self.analysis_stack.setCurrentWidget(self.statistics_widget)
 
-    def show_dixon_coles(self):
-        """
-            Visar Dixon-Coles-sidan.
-        """
-        self.analysis_stack.setCurrentWidget(self.dixon_coles_widget)
-
-    def show_probabilities(self):
-        """
-            Visar sannolikhetssidan.
-        """
-        self.analysis_stack.setCurrentWidget(self.probability_widget)
-
-    def show_odds(self):
-        """
-            Visar sidan för oddsanalys.
-        """
-        self.analysis_stack.setCurrentWidget(self.odds_analysis_widget)
 
     def show_form(self):
         """
@@ -245,9 +188,6 @@ class MatchAnalysisView(View):
             matchanalys i samtliga analyssidor.
         """
         self.statistics_widget.show_analysis(analysis)
-        self.dixon_coles_widget.show_analysis(analysis)
-        self.probability_widget.show_analysis(analysis)
-        self.odds_analysis_widget.show_analysis(analysis)
         self.form_widget.show_analysis(analysis)
 
     # --------------------------------------------------
@@ -288,9 +228,6 @@ class MatchAnalysisView(View):
             Tömmer samtliga resultat från föregående matchanalys.
         """
         self.statistics_widget.clear_analysis()
-        self.dixon_coles_widget.clear_analysis()
-        self.probability_widget.clear_analysis()
-        self.odds_analysis_widget.clear_analysis()
         self.form_widget.clear_analysis()
 
     def enable_navigation(

@@ -8,67 +8,6 @@ from PySide6.QtGui import QIcon
 
 
 @dataclass
-class AnalysisData:
-    """
-        Innehåller all information som behövs
-        för att analysera en fotbollsmatch.
-    """
-    season: Season
-
-    home_team: Team
-    away_team: Team
-
-    reference_date: date
-
-    # Aktuell säsong.
-    home_matches: list[SoccerMatch]
-    away_matches: list[SoccerMatch]
-    season_matches: list[SoccerMatch]
-
-    # Alla matcher som används vid
-    # Dixon-Coles-passningen.
-    model_matches: list[SoccerMatch]
-
-    # Historiska matcher för de två lag
-    # som analyseras.
-    team_model_matches: dict[
-        int,
-        list[SoccerMatch]
-    ]
-
-    season_statistics: SeasonStatistics
-
-    season_team_statistics: dict[
-        int,
-        TeamStatistics
-    ]
-
-    home_statistics: TeamStatistics
-    away_statistics: TeamStatistics
-
-    h2h_statistics: HeadToHeadStatistics
-
-
-@dataclass
-class BacktestPrediction:
-    """
-        Representerar en historisk prognos
-        som används vid backtesting.
-    """
-    match_date: date
-
-    home_team: Team
-    away_team: Team
-
-    probability_1: float
-    probability_x: float
-    probability_2: float
-
-    actual_result: str
-    home_advantage: float
-
-
-@dataclass
 class Bet:
     """
         Representerar ett spelat stryktips-
@@ -81,16 +20,6 @@ class Bet:
     total_cost: int | None = None
     system: System | None = None
     coupon: Coupon | None = None
-
-
-@dataclass
-class BetAnalysis:
-    """
-        Analys av ett enskilt spelalternativ.
-    """
-    probability: float
-    fair_odds: float
-    minimum_odds: float
 
 
 @dataclass
@@ -319,62 +248,6 @@ class Coupon:
 
 
 @dataclass
-class DixonColesParameters:
-    """
-        Innehåller parametrarna från en
-        gemensamt skattad Dixon-Coles-modell.
-    """
-
-    # Logaritmisk attackstyrka per lag.
-    attack: dict[int, float]
-
-    # Logaritmisk försvarsstyrka per lag.
-    # Högre värde innebär bättre försvar.
-    defence: dict[int, float]
-
-    # Effekt per tävling.
-    # Referenstävlingen har alltid 0.0.
-    competition_effect: dict[int, float]
-
-    # Gemensam grundnivå för mål.
-    base_log_rate: float
-
-    # Hemmafördel på log-skalan.
-    home_advantage: float
-
-    # Dixon-Coles beroendeparameter.
-    rho: float
-
-    # Tävlingen som används som referens.
-    reference_competition_id: int
-
-    # Information om optimeringen.
-    success: bool
-    negative_log_likelihood: float
-    matches_used: int
-
-
-@dataclass
-class FormExpectation:
-    """
-        Förväntade mål för hemma- och bortalag
-        inför en historisk formmatch.
-    """
-    home_expected_goals: float
-    away_expected_goals: float
-
-
-@dataclass
-class HeadToHeadExpectation:
-    """
-        Förväntade mål för hemma- och bortalag
-        inför en historisk H2H-match.
-    """
-    home_expected_goals: float
-    away_expected_goals: float
-
-
-@dataclass
 class HeadToHeadStatistics:
     """
         Innehåller statistik om inbördes möten.
@@ -402,42 +275,9 @@ class MatchAnalysis:
     away_statistics: TeamStatistics
     h2h_statistics: HeadToHeadStatistics
 
-    lambda_home: float
-    lambda_away: float
-
-    # Poissonfördelning för respektive lags mål.
-    home_poisson: list[float]
-    away_poisson: list[float]
-
-    # Dixon-Coles-parameter.
-    rho: float
-    home_advantage: float
-
-    most_likely_scores: list[
-        tuple[int, int, float]
-    ]
-
-    score_matrix: list[
-        list[float]
-    ]
-
-    odds_analysis: OddsAnalysis
-
     # Matcher som används för formberäkningen.
     home_form_matches: list[SoccerMatch]
     away_form_matches: list[SoccerMatch]
-
-
-@dataclass
-class OddsAnalysis:
-    """
-        Oddsanalys för matchens olika
-        spelmarknader.
-    """
-    match_result: dict[str, BetAnalysis]
-    double_chance: dict[str, BetAnalysis]
-    over_under: dict[float, dict[str, BetAnalysis]]
-    btts: dict[str, BetAnalysis]
 
 
 @dataclass
@@ -666,7 +506,7 @@ class Team:
 @dataclass
 class TeamStatistics:
     """
-        Innehåller statistik och modellparametrar
+        Innehåller statistik
         för ett lag under en säsong.
     """
 
@@ -697,15 +537,6 @@ class TeamStatistics:
 
     away_goals_for: int = 0
     away_goals_against: int = 0
-
-    home_attack_coefficient: float = 0.0
-    home_defence_coefficient: float = 0.0
-    away_attack_coefficient: float = 0.0
-    away_defence_coefficient: float = 0.0
-
-    playing_style: float = 0.5
-
-    recent_form: float = 0.5
 
     @property
     def goal_difference(self):

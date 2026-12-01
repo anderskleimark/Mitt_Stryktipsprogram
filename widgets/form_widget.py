@@ -13,7 +13,7 @@ class FormWidget(BaseWidget):
     FORM_LABEL = "Form"
     HOME_TEAM = "Hemmalag"
     AWAY_TEAM = "Bortalag"
-    RESULT = "Resulat"
+    RESULT = "Resultat"
     DATE = "Datum"
 
     HOME_TEAM_COLUMN = 0
@@ -56,7 +56,7 @@ class FormWidget(BaseWidget):
             readonly=True,
             selection=False
         )
-        self.away_team_table = BaseTableWidget(headers=headers)
+        self.away_team_table = BaseTableWidget(headers=headers, readonly=True, selection=False)
 
         for table in (self.home_team_table, self.away_team_table):
             table.set_wide_columns(

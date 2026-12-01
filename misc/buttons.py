@@ -142,14 +142,6 @@ class DeleteButton(BaseButton):
         return Style.DELETE_BUTTON.copy()
 
 
-class DixonColesButton(BaseButton):
-    def __init__(self, parent=None):
-        super().__init__("Dixon-Coles", parent)
-
-    def default_style(self):
-        return Style.BUTTON.copy()
-
-
 class EditButton(BaseButton):
     def __init__(self, parent=None):
         super().__init__("Redigera", parent)
@@ -174,14 +166,6 @@ class InfoButton(BaseButton):
         return Style.BUTTON.copy()
 
 
-class OddsButton(BaseButton):
-    def __init__(self, parent=None):
-        super().__init__("Odds", parent)
-
-    def default_style(self):
-        return Style.BUTTON.copy()
-
-
 class OpenGraphButton(BaseButton):
     def __init__(self, parent=None):
         super().__init__("Öppna graf", parent)
@@ -193,14 +177,6 @@ class OpenGraphButton(BaseButton):
 class PrintButton(BaseButton):
     def __init__(self, parent=None):
         super().__init__("Skriv ut", parent)
-
-    def default_style(self):
-        return Style.BUTTON.copy()
-
-
-class ProbabilityButton(BaseButton):
-    def __init__(self, parent=None):
-        super().__init__("Sannolikhet", parent)
 
     def default_style(self):
         return Style.BUTTON.copy()

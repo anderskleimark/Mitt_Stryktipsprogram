@@ -9,7 +9,7 @@ class MatchStatisticsWidget(BaseWidget):
         Widget för statistik från en matchanalys.
 
         Widgeten visar total statistik, hemma-/bortastatistik,
-        modellparametrar och statistik från inbördes möten.
+        målsnitt och statistik från inbördes möten.
     """
 
     # --------------------------------------------------
@@ -31,15 +31,12 @@ class MatchStatisticsWidget(BaseWidget):
     COLUMN_GOAL_DIFFERENCE = 6
 
     # --------------------------------------------------
-    # Modell-kolumner
+    # Målsnitt-kolumner
     # --------------------------------------------------
 
-    MODEL_COLUMN_TEAM = 0
-    MODEL_COLUMN_LAMBDA = 1
-    MODEL_COLUMN_PLAYING_STYLE = 2
-    MODEL_COLUMN_AVG_GOALS_FOR = 3
-    MODEL_COLUMN_AVG_GOALS_AGAINST = 4
-    MODEL_COLUMN_FORM = 5
+    GOALS_COLUMN_TEAM = 0
+    GOALS_COLUMN_AVG_GOALS_FOR = 1
+    GOALS_COLUMN_AVG_GOALS_AGAINST = 2
 
     # --------------------------------------------------
     # H2H-kolumner
@@ -58,7 +55,7 @@ class MatchStatisticsWidget(BaseWidget):
 
     LABEL_TOTAL = "Totalt"
     LABEL_VENUE = "Hemma/Borta"
-    LABEL_MODEL = "Modellparametrar"
+    LABEL_GOALS = "Mål per match (hemma/borta)"
     LABEL_H2H = "Inbördes möten"
 
     # --------------------------------------------------
@@ -75,13 +72,10 @@ class MatchStatisticsWidget(BaseWidget):
         "Δ"
     )
 
-    MODEL_HEADERS = (
+    GOALS_HEADERS = (
         "Lag",
-        "λ",
-        "Spelstil",
-        "GF/M",
-        "GA/M",
-        "Form"
+        "Gjorda mål/match",
+        "Insläppta mål/match"
     )
 
     H2H_HEADERS = (
@@ -120,9 +114,9 @@ class MatchStatisticsWidget(BaseWidget):
             wide_column=self.COLUMN_TEAM
         )
 
-        self.model_table = self.create_table(
-            headers=self.MODEL_HEADERS,
-            wide_column=self.MODEL_COLUMN_TEAM
+        self.goals_table = self.create_table(
+            headers=self.GOALS_HEADERS,
+            wide_column=self.GOALS_COLUMN_TEAM
         )
 
         self.h2h_table = self.create_table(
@@ -155,7 +149,7 @@ class MatchStatisticsWidget(BaseWidget):
         )
 
         layout.addWidget(
-            QLabel(self.LABEL_MODEL),
+            QLabel(self.LABEL_GOALS),
             2,
             0
         )
@@ -167,7 +161,7 @@ class MatchStatisticsWidget(BaseWidget):
         )
 
         layout.addWidget(
-            self.model_table,
+            self.goals_table,
             3,
             0
         )
@@ -220,10 +214,10 @@ class MatchStatisticsWidget(BaseWidget):
         )
 
         self.fill_table(
-            self.model_table,
+            self.goals_table,
             (
-                self.get_home_model_row(analysis),
-                self.get_away_model_row(analysis)
+                self.get_home_goals_row(analysis),
+                self.get_away_goals_row(analysis)
             )
         )
 
@@ -364,42 +358,36 @@ class MatchStatisticsWidget(BaseWidget):
             statistics.away_goal_difference
         )
 
-    def get_home_model_row(
+    def get_home_goals_row(
         self,
         analysis
     ):
         """
-            Skapar och returnerar modellraden för
+            Skapar och returnerar statistikraden för
             hemmalaget.
         """
         statistics = analysis.home_statistics
 
         return (
             statistics.team.display_name,
-            f"{analysis.lambda_home:.2f}",
-            f"{statistics.playing_style:.2f}",
             f"{statistics.average_home_goals_for:.2f}",
             f"{statistics.average_home_goals_against:.2f}",
-            f"{statistics.recent_form:.2f}"
         )
 
-    def get_away_model_row(
+    def get_away_goals_row(
         self,
         analysis
     ):
         """
-            Skapar och returnerar modellraden för
+            Skapar och returnerar statistikraden för
             bortalaget.
         """
         statistics = analysis.away_statistics
 
         return (
             statistics.team.display_name,
-            f"{analysis.lambda_away:.2f}",
-            f"{statistics.playing_style:.2f}",
             f"{statistics.average_away_goals_for:.2f}",
             f"{statistics.average_away_goals_against:.2f}",
-            f"{statistics.recent_form:.2f}"
         )
 
     def get_h2h_rows(
@@ -443,7 +431,7 @@ class MatchStatisticsWidget(BaseWidget):
         tables = (
             self.total_table,
             self.venue_table,
-            self.model_table,
+            self.goals_table,
             self.h2h_table
         )
 
