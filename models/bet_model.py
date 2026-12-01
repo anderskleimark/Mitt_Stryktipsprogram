@@ -1,4 +1,4 @@
-from mvc import Model
+from models.base_model import Model
 
 
 class BetModel(Model):
@@ -57,4 +57,4 @@ class BetModel(Model):
             bet_id, match_number, checked)
 
     def delete(self, bet_id):
-        self.database.delete_bet(bet_id)
+        return self.database.bet_repository.delete_bet(bet_id)

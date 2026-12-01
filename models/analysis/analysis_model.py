@@ -1,7 +1,7 @@
 from datetime import date
 
 from models.domains import HeadToHeadStatistics, MatchAnalysis, TeamStatistics
-from mvc import Model
+from models.base_model import Model
 
 
 class AnalysisModel(Model):

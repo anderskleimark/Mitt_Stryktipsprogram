@@ -1,7 +1,7 @@
 from datetime import date
 from math import isfinite
 
-from mvc import Model
+from models.base_model import Model
 
 
 class CouponAnalysisModel(Model):

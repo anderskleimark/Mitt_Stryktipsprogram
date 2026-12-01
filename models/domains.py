@@ -4,8 +4,6 @@ from dataclasses import dataclass, field
 from datetime import date
 from pathlib import Path
 
-from PySide6.QtGui import QIcon
-
 
 @dataclass
 class Bet:
@@ -214,6 +212,8 @@ class Country:
             Returnerar landets flagga
             som en QIcon.
         """
+        from PySide6.QtGui import QIcon
+
         return QIcon(self.flag_path)
 
     @property

@@ -1,5 +1,5 @@
 from models.domains import SoccerMatch, Standing, Team
-from mvc import Model
+from models.base_model import Model
 
 
 class SoccerModel(Model):
