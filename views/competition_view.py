@@ -29,6 +29,7 @@ class CompetitionView(View):
     season_changed = Signal()
     team_changed = Signal()
     standing_team_changed = Signal()
+    standings_mode_changed = Signal()
     match_changed = Signal()
 
     add_season_clicked = Signal()
@@ -122,6 +123,7 @@ class CompetitionView(View):
         # Serietabell
         # --------------------------------------------------
 
+        self.standings_widget.standings_mode_changed.connect(self.standings_mode_changed.emit)
         self.standings_widget.selected_team_changed.connect(
             self.standing_team_changed.emit
         )
@@ -478,6 +480,9 @@ class CompetitionView(View):
             Aktiverar eller inaktiverar knappen för att ta bort en säsong.
         """
         self.details_widget.delete_season_button.setEnabled(status)
+
+    def get_standings_mode(self):
+        return self.standings_widget.standings_mode.currentData()
 
     def update_standings_table(
         self,

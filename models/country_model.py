@@ -1,6 +1,6 @@
 from database.repositories.country_repository import CountryRepository
 from models.domains import Country
-from mvc import Model
+from models.base_model import Model
 
 
 class CountryModel(Model):

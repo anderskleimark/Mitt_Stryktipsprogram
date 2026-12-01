@@ -74,6 +74,8 @@ class CompetitionController(Controller):
             self.on_season_table_team_selection_changed
         )
 
+        self.view.standings_mode_changed.connect(self.on_standings_mode_changed)
+
         self.view.standing_team_changed.connect(
             self.on_standings_table_team_selection_changed
         )
@@ -464,6 +466,8 @@ class CompetitionController(Controller):
             return
 
         # Uppdatera serietabellen
+        self.clear_selected_team()
+        self.view.clear_team_information()
         standings = self.get_standings()
         self.view.update_standings_table(standings)
         self.view.show_standings()
@@ -658,6 +662,8 @@ class CompetitionController(Controller):
             return
 
         standing_row = standings[row]
+        self.view.set_edit_match_button_status(False)
+        self.view.set_delete_match_button_status(False)
         team_id = standing_row.team.id
 
         self.selected_team = None
@@ -731,6 +737,19 @@ class CompetitionController(Controller):
         # Uppdatera lagets matcher.
         self.view.update_team_matches(self.selected_team_matches)
 
+    def on_standings_mode_changed(self):
+        if not self.has_selected_season():
+            return
+        team_id = self.selected_team.id if self.has_selected_team() else None
+        self.clear_selected_team()
+        self.view.clear_team_information()
+        standings = self.get_standings()
+        self.view.update_standings_table(standings)
+        for row, standing in enumerate(standings):
+            if standing.team.id == team_id:
+                self.view.select_standing_row(row)
+                break
+
     def get_standings(self):
         """
             Hämtar och returnerar serietabellen.
@@ -738,9 +757,12 @@ class CompetitionController(Controller):
         if not self.has_selected_season():
             return []
 
+        mode = self.view.get_standings_mode()
         return self.soccer_model.get_standings(
             teams=self.teams,
-            matches=self.season_matches
+            matches=self.season_matches,
+            venue=mode if mode in ("home", "away") else "all",
+            last_n={"form5": 5, "form10": 10}.get(mode)
         )
 
     def has_selected_competition(self):

@@ -1,6 +1,6 @@
 import locale
 
-from mvc import Model
+from models.base_model import Model
 
 locale.setlocale(locale.LC_COLLATE, "sv_SE.UTF-8")
 

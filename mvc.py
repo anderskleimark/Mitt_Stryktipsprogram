@@ -1,34 +1,10 @@
-import locale
-
 from PySide6.QtCore import QEvent, Qt
 from PySide6.QtGui import QFont, QPixmap
 from PySide6.QtWidgets import (QApplication, QHBoxLayout, QLabel, QVBoxLayout,
                                QWidget)
 
+from models.base_model import Model
 from widgets.base_widget import BaseWidget
-
-
-class Model:
-    """
-        Basklass för modeller.
-        Innehåller gemensamma hjälpfunktioner för modeller.
-    """
-
-    @staticmethod
-    def sort_by_keys(items, *attributes, reverse=False):
-        """
-            Sorterar objekt efter angivna attribut.
-            Den kan sortera efter flera attribut i prioriteringsordning.
-        """
-        items.sort(
-            key=lambda item: tuple(
-                locale.strxfrm(str(getattr(item, attr)))
-                for attr in attributes
-            ),
-            reverse=reverse
-        )
-
-        return items
 
 
 class View(BaseWidget):

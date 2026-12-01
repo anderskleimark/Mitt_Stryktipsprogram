@@ -45,13 +45,25 @@ class BaseTableWidget(QTableWidget):
         self.set_table_readonly(readonly)
         self.set_selection_setting(selection)
         self.setAlternatingRowColors(True)
+        self.setWordWrap(False)
+        self.setTextElideMode(Qt.TextElideMode.ElideRight)
+        self.setShowGrid(not readonly)
+        self.setHorizontalScrollMode(QAbstractItemView.ScrollMode.ScrollPerPixel)
+        self.setVerticalScrollMode(QAbstractItemView.ScrollMode.ScrollPerPixel)
+        self.horizontalHeader().setSectionsMovable(False)
+        self.verticalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Fixed)
         self.setHorizontalHeaderLabels(headers)
         self._add_style()
+        self.set_compact_rows(readonly)
 
     def _add_style(self):
         self.setStyleSheet("""
             QTableWidget {
                 background-color: #151718;
+                alternate-background-color: #1d2022;
+                color: #e4e6eb;
+                selection-background-color: #315779;
+                selection-color: #ffffff;
                 border: 1px solid #404448;
                 border-radius: 8px;
                 gridline-color: #292c2f;
@@ -59,15 +71,22 @@ class BaseTableWidget(QTableWidget):
 
             QTableWidget::item {
                 border: none;
-                padding: 1px 3px;
+                padding: 1px 5px;
             }
 
             QHeaderView::section {
                 background-color: #292c2f;
+                color: #e4e6eb;
+                font-weight: bold;
                 border: none;
                 border-right: 1px solid #404448;
                 border-bottom: 1px solid #404448;
                 padding: 3px 4px;
+            }
+
+            QTableCornerButton::section {
+                background-color: #292c2f;
+                border: 1px solid #404448;
             }
 
             QHeaderView::section:first {
@@ -80,8 +99,15 @@ class BaseTableWidget(QTableWidget):
             }
         """)
 
-        self.verticalHeader().setDefaultSectionSize(28)
-        self.horizontalHeader().setFixedHeight(34)
+        header = self.horizontalHeader()
+        header.setMinimumSectionSize(36)
+        header.setFixedHeight(max(34, header.fontMetrics().height() + 12))
+
+    def set_compact_rows(self, compact=True):
+        """Use denser rows for statistics, with more room for editors."""
+        font_height = self.fontMetrics().height()
+        height = max(26, font_height + 8) if compact else max(34, font_height + 14)
+        self.verticalHeader().setDefaultSectionSize(height)
 
     def set_selection_setting(self, selection):
         if selection is False:
@@ -193,7 +219,7 @@ class BaseTableWidget(QTableWidget):
     def set_column_numeric(self, column):
         if column < 0 or column >= self.columnCount():
             return
-        delegate = ScoreDelegate()
+        delegate = ScoreDelegate(self)
         self.setItemDelegateForColumn(column, delegate)
 
     def set_columns_numeric(self, columns):

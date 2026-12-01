@@ -180,7 +180,7 @@ class BetController(Controller):
         """
             Visar översikten.
         """
-        self.current_bet = None
+        self.load_bets()
         self.view.clear_bet_info()
         self.view.show_overview()
 
@@ -272,6 +272,8 @@ class BetController(Controller):
 
         # Uppdatera ram-validatorn
         self.validator.set_frame_value(match_number, frame)
+        self.update_total_cost()
+        self.view.update_bet_info(self.current_bet)
 
         # Uppdatera statistik-korten
         self.view.update_system_statistics(

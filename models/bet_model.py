@@ -1,4 +1,4 @@
-from mvc import Model
+from models.base_model import Model
 
 
 class BetModel(Model):
@@ -10,7 +10,10 @@ class BetModel(Model):
         return self.database.bet_repository.add_bet(coupon_id, system_id, date)
 
     def get_all(self):
-        return self.database.bet_repository.get_all_bets()
+        bets = self.database.bet_repository.get_all_bets()
+        for bet in bets:
+            bet.total_cost = bet.system.row_count * self.get_price_factor(bet.id)
+        return bets
 
     def get_bet_details(self, bet_id):
         return self.database.bet_repository.get_bet_details(bet_id)
@@ -54,4 +57,4 @@ class BetModel(Model):
             bet_id, match_number, checked)
 
     def delete(self, bet_id):
-        self.database.delete_bet(bet_id)
+        return self.database.bet_repository.delete_bet(bet_id)

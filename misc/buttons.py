@@ -126,28 +126,12 @@ class CopyDiagramButton(BaseButton):
         return Style.BUTTON.copy()
 
 
-class CreateSystemButton(BaseButton):
-    def __init__(self, parent=None):
-        super().__init__("Skapa system", parent)
-
-    def default_style(self):
-        return Style.BUTTON.copy()
-
-
 class DeleteButton(BaseButton):
     def __init__(self, parent=None):
         super().__init__("Radera", parent)
 
     def default_style(self):
         return Style.DELETE_BUTTON.copy()
-
-
-class DixonColesButton(BaseButton):
-    def __init__(self, parent=None):
-        super().__init__("Dixon-Coles", parent)
-
-    def default_style(self):
-        return Style.BUTTON.copy()
 
 
 class EditButton(BaseButton):
@@ -174,14 +158,6 @@ class InfoButton(BaseButton):
         return Style.BUTTON.copy()
 
 
-class OddsButton(BaseButton):
-    def __init__(self, parent=None):
-        super().__init__("Odds", parent)
-
-    def default_style(self):
-        return Style.BUTTON.copy()
-
-
 class OpenGraphButton(BaseButton):
     def __init__(self, parent=None):
         super().__init__("Öppna graf", parent)
@@ -198,22 +174,6 @@ class PrintButton(BaseButton):
         return Style.BUTTON.copy()
 
 
-class ProbabilityButton(BaseButton):
-    def __init__(self, parent=None):
-        super().__init__("Sannolikhet", parent)
-
-    def default_style(self):
-        return Style.BUTTON.copy()
-
-
-class RunBacktestButton(BaseButton):
-    def __init__(self, parent=None):
-        super().__init__("Kör backtest", parent)
-
-    def default_style(self):
-        return Style.BUTTON.copy()
-
-
 class SaveButton(BaseButton):
     def __init__(self, parent=None):
         super().__init__("Spara", parent)
@@ -225,14 +185,6 @@ class SaveButton(BaseButton):
 class SaveAsImageButton(BaseButton):
     def __init__(self, parent=None):
         super().__init__("Spara som bild", parent)
-
-    def default_style(self):
-        return Style.BUTTON.copy()
-
-
-class ShowCalibrationButton(BaseButton):
-    def __init__(self, parent=None):
-        super().__init__("Visa kalibrering", parent)
 
     def default_style(self):
         return Style.BUTTON.copy()

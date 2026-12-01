@@ -61,16 +61,6 @@ class AnalysisController(Controller):
 
         self.view.away_team_changed.connect(self.on_selected_away_team_changed)
         self.view.analyze_clicked.connect(self.on_analyze_match_clicked)
-        self.view.statistics_clicked.connect(self.on_statistics_button_clicked)
-
-        self.view.dixon_coles_clicked.connect(
-            self.on_dixon_coles_button_clicked)
-
-        self.view.probability_clicked.connect(
-            self.on_probability_button_clicked)
-
-        self.view.odds_clicked.connect(self.on_odds_button_clicked)
-        self.view.form_clicked.connect(self.on_form_button_clicked)
         self.view.clear_clicked.connect(self.on_clear_analysis_clicked)
 
     # --------------------------------------------------
@@ -217,40 +207,6 @@ class AnalysisController(Controller):
                 f"Matchanalysen misslyckades: {error}"
             )
     # --------------------------------------------------
-    # Navigering
-    # --------------------------------------------------
-
-    def on_statistics_button_clicked(self):
-        """
-            Visar statistiksidan.
-        """
-        self.view.show_statistics()
-
-    def on_dixon_coles_button_clicked(self):
-        """
-            Visar Dixon-Coles-sidan.
-        """
-        self.view.show_dixon_coles()
-
-    def on_probability_button_clicked(self):
-        """
-            Visar sannolikhetssidan.
-        """
-        self.view.show_probabilities()
-
-    def on_odds_button_clicked(self):
-        """
-            Visar oddssidan.
-        """
-        self.view.show_odds()
-
-    def on_form_button_clicked(self):
-        """
-            Visar formsidan.
-        """
-        self.view.show_form()
-
-    # --------------------------------------------------
     # Knappar
     # --------------------------------------------------
 
@@ -258,6 +214,8 @@ class AnalysisController(Controller):
         """
             Uppdaterar analys- och rensningsknapparna utifrån aktuella val.
         """
+        self.view.clear_analysis()
+
         ready = (
             self.selected_competition is not None
             and self.selected_season is not None

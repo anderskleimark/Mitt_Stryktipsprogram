@@ -1,4 +1,4 @@
-from mvc import Model
+from models.base_model import Model
 
 
 class SettingModel(Model):

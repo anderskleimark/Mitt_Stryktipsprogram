@@ -24,7 +24,7 @@ För att köra programmet krävs:
 Installera PySide6 med:
 
 ```bash
-pip install PySide6
+python -m pip install -r requirements.txt
 ```
 
 ---
@@ -67,6 +67,11 @@ Projektet är uppdelat enligt MVC:
 Programmet använder en SQLite-databas för att lagra all information.
 
 ---
+
+## Tester
+
+Installera utvecklingsberoenden med `python -m pip install -r requirements-dev.txt`.
+Kör `python -m pytest` från projektets rotkatalog.
 
 ## Status
 

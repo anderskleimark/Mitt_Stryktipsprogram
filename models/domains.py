@@ -4,98 +4,6 @@ from dataclasses import dataclass, field
 from datetime import date
 from pathlib import Path
 
-from PySide6.QtGui import QIcon
-
-
-@dataclass
-class AnalysisData:
-    """
-        Innehåller all information som behövs
-        för att analysera en fotbollsmatch.
-    """
-    season: Season
-
-    home_team: Team
-    away_team: Team
-
-    reference_date: date
-
-    # Aktuell säsong.
-    home_matches: list[SoccerMatch]
-    away_matches: list[SoccerMatch]
-    season_matches: list[SoccerMatch]
-
-    # Alla matcher som används vid
-    # Dixon-Coles-passningen.
-    model_matches: list[SoccerMatch]
-
-    # Historiska matcher för de två lag
-    # som analyseras.
-    team_model_matches: dict[
-        int,
-        list[SoccerMatch]
-    ]
-
-    season_statistics: SeasonStatistics
-
-    season_team_statistics: dict[
-        int,
-        TeamStatistics
-    ]
-
-    home_statistics: TeamStatistics
-    away_statistics: TeamStatistics
-
-    h2h_statistics: HeadToHeadStatistics
-
-
-@dataclass
-class BacktestPrediction:
-    """
-        Representerar en historisk prognos
-        som används vid backtesting.
-    """
-    match_date: date
-
-    home_team: Team
-    away_team: Team
-
-    probability_1: float
-    probability_x: float
-    probability_2: float
-
-    actual_result: str
-    home_advantage: float
-
-
-@dataclass
-class BacktestResult:
-    predictions: list[BacktestPrediction]
-    matches_tested: int
-
-    brier_score: float
-    log_loss: float
-    accuracy: float
-
-    uniform_brier_score: float
-    uniform_log_loss: float
-
-    historical_brier_score: float
-    historical_log_loss: float
-
-    calibration: CalibrationResult
-    calibration_1: CalibrationResult
-    calibration_x: CalibrationResult
-    calibration_2: CalibrationResult
-
-    @property
-    def calibration_bins(self):
-        return self.calibration.bins
-
-    @property
-    def ece(self):
-        return self.calibration.ece
-
 
 @dataclass
 class Bet:
@@ -113,16 +21,6 @@ class Bet:
 
 
 @dataclass
-class BetAnalysis:
-    """
-        Analys av ett enskilt spelalternativ.
-    """
-    probability: float
-    fair_odds: float
-    minimum_odds: float
-
-
-@dataclass
 class BetDetails:
     """
         Innehåller detaljer om ett vad.
@@ -133,103 +31,6 @@ class BetDetails:
     key_value: str | None = None
     mathematical_value: bool = False
 
-
-@dataclass
-class CalibrationBin:
-    """
-        Innehåller resultat för ett intervall i modellens kalibreringstest.
-    """
-    lower_bound: float
-    upper_bound: float
-
-    average_probability: float
-    actual_frequency: float
-
-    observations: int
-
-    @property
-    def calibration_error(self):
-        """
-            Returnerar skillnaden mellan faktisk
-            frekvens och modellens sannolikhet.
-        """
-        return self.actual_frequency - self.average_probability
-
-
-@dataclass
-class CalibrationModelBacktestResult:
-    """
-        Resultat från jämförelse av olika
-        kalibreringsmodeller.
-    """
-    calibration_model: str
-    calibration_model_label: str
-
-    beta: float
-    training_matches: int
-    training_seasons: int
-
-    predictions: list[BacktestPrediction]
-    matches_tested: int
-
-    brier_score: float
-    log_loss: float
-    accuracy: float
-
-    uniform_brier_score: float
-    uniform_log_loss: float
-
-    historical_brier_score: float
-    historical_log_loss: float
-
-    calibration: CalibrationResult
-    calibration_1: CalibrationResult
-    calibration_x: CalibrationResult
-    calibration_2: CalibrationResult
-
-    @property
-    def calibration_bins(self):
-        return self.calibration.bins
-
-    @property
-    def ece(self):
-        return self.calibration.ece
-
-
-@dataclass
-class FinalValidationBacktestResult:
-    """Slutresultat för den låsta produktionsmodellen över flera säsonger."""
-    test_seasons: int
-    end_season_name: str
-    calibrated_matches: int
-    min_training_matches: int
-    max_training_matches: int
-
-    predictions: list[BacktestPrediction]
-    matches_tested: int
-
-    brier_score: float
-    log_loss: float
-    accuracy: float
-
-    uniform_brier_score: float
-    uniform_log_loss: float
-
-    historical_brier_score: float
-    historical_log_loss: float
-
-    calibration: CalibrationResult
-    calibration_1: CalibrationResult
-    calibration_x: CalibrationResult
-    calibration_2: CalibrationResult
-
-    @property
-    def calibration_bins(self):
-        return self.calibration.bins
-
-    @property
-    def ece(self):
-        return self.calibration.ece
 
 @dataclass
 class MatchOdds:
@@ -265,49 +66,6 @@ class MatchOdds:
     average_closing_away: float | None = None
 
     source: str | None = None
-
-
-@dataclass
-class MinCalibrationMatchesBacktestResult:
-    """
-        Sammanlagt flerårsresultat för en miniminivå
-        av antal kalibreringsmatcher.
-    """
-    min_calibration_matches: int
-    test_seasons: int
-    calibrated_matches: int
-    min_training_matches: int
-    max_training_matches: int
-
-    predictions: list[BacktestPrediction]
-    matches_tested: int
-
-    brier_score: float
-    log_loss: float
-    accuracy: float
-
-    uniform_brier_score: float
-    uniform_log_loss: float
-
-    historical_brier_score: float
-    historical_log_loss: float
-
-    calibration: CalibrationResult
-    calibration_1: CalibrationResult
-    calibration_x: CalibrationResult
-    calibration_2: CalibrationResult
-
-    @property
-    def ece(self):
-        return self.calibration.ece
-
-@dataclass
-class CalibrationResult:
-    """
-        Innehåller resultatet från ett kalibreringstest.
-    """
-    bins: list[CalibrationBin]
-    ece: float
 
 
 @dataclass
@@ -454,6 +212,8 @@ class Country:
             Returnerar landets flagga
             som en QIcon.
         """
+        from PySide6.QtGui import QIcon
+
         return QIcon(self.flag_path)
 
     @property
@@ -488,95 +248,6 @@ class Coupon:
 
 
 @dataclass
-class DixonColesParameters:
-    """
-        Innehåller parametrarna från en
-        gemensamt skattad Dixon-Coles-modell.
-    """
-
-    # Logaritmisk attackstyrka per lag.
-    attack: dict[int, float]
-
-    # Logaritmisk försvarsstyrka per lag.
-    # Högre värde innebär bättre försvar.
-    defence: dict[int, float]
-
-    # Effekt per tävling.
-    # Referenstävlingen har alltid 0.0.
-    competition_effect: dict[int, float]
-
-    # Gemensam grundnivå för mål.
-    base_log_rate: float
-
-    # Hemmafördel på log-skalan.
-    home_advantage: float
-
-    # Dixon-Coles beroendeparameter.
-    rho: float
-
-    # Tävlingen som används som referens.
-    reference_competition_id: int
-
-    # Information om optimeringen.
-    success: bool
-    negative_log_likelihood: float
-    matches_used: int
-
-
-@dataclass
-class FormBacktestResult:
-    form_match_count: int
-    form_weight: float
-    test_seasons: int
-
-    predictions: list[BacktestPrediction]
-    matches_tested: int
-
-    brier_score: float
-    log_loss: float
-    accuracy: float
-
-    uniform_brier_score: float
-    uniform_log_loss: float
-
-    historical_brier_score: float
-    historical_log_loss: float
-
-    calibration: CalibrationResult
-    calibration_1: CalibrationResult
-    calibration_x: CalibrationResult
-    calibration_2: CalibrationResult
-
-    @property
-    def calibration_bins(self):
-        return self.calibration.bins
-
-    @property
-    def ece(self):
-        return self.calibration.ece
-
-
-@dataclass
-class FormExpectation:
-    """
-        Förväntade mål för hemma- och bortalag
-        inför en historisk formmatch.
-    """
-    home_expected_goals: float
-    away_expected_goals: float
-
-
-@dataclass
-class HeadToHeadExpectation:
-    """
-        Förväntade mål för hemma- och bortalag
-        inför en historisk H2H-match.
-    """
-    home_expected_goals: float
-    away_expected_goals: float
-
-
-@dataclass
 class HeadToHeadStatistics:
     """
         Innehåller statistik om inbördes möten.
@@ -594,41 +265,6 @@ class HeadToHeadStatistics:
 
 
 @dataclass
-class HistoryYearsBacktestResult:
-    """
-        Resultat från ett backtest
-        för en viss historiklängd.
-    """
-    history_years: int
-
-    predictions: list[BacktestPrediction]
-    matches_tested: int
-
-    brier_score: float
-    log_loss: float
-    accuracy: float
-
-    uniform_brier_score: float
-    uniform_log_loss: float
-
-    historical_brier_score: float
-    historical_log_loss: float
-
-    calibration: CalibrationResult
-    calibration_1: CalibrationResult
-    calibration_x: CalibrationResult
-    calibration_2: CalibrationResult
-
-    @property
-    def calibration_bins(self):
-        return self.calibration.bins
-
-    @property
-    def ece(self):
-        return self.calibration.ece
-
-
-@dataclass
 class MatchAnalysis:
     """
         Innehåller resultatet av en analys
@@ -639,42 +275,9 @@ class MatchAnalysis:
     away_statistics: TeamStatistics
     h2h_statistics: HeadToHeadStatistics
 
-    lambda_home: float
-    lambda_away: float
-
-    # Poissonfördelning för respektive lags mål.
-    home_poisson: list[float]
-    away_poisson: list[float]
-
-    # Dixon-Coles-parameter.
-    rho: float
-    home_advantage: float
-
-    most_likely_scores: list[
-        tuple[int, int, float]
-    ]
-
-    score_matrix: list[
-        list[float]
-    ]
-
-    odds_analysis: OddsAnalysis
-
     # Matcher som används för formberäkningen.
     home_form_matches: list[SoccerMatch]
     away_form_matches: list[SoccerMatch]
-
-
-@dataclass
-class OddsAnalysis:
-    """
-        Oddsanalys för matchens olika
-        spelmarknader.
-    """
-    match_result: dict[str, BetAnalysis]
-    double_chance: dict[str, BetAnalysis]
-    over_under: dict[float, dict[str, BetAnalysis]]
-    btts: dict[str, BetAnalysis]
 
 
 @dataclass
@@ -903,7 +506,7 @@ class Team:
 @dataclass
 class TeamStatistics:
     """
-        Innehåller statistik och modellparametrar
+        Innehåller statistik
         för ett lag under en säsong.
     """
 
@@ -934,15 +537,6 @@ class TeamStatistics:
 
     away_goals_for: int = 0
     away_goals_against: int = 0
-
-    home_attack_coefficient: float = 0.0
-    home_defence_coefficient: float = 0.0
-    away_attack_coefficient: float = 0.0
-    away_defence_coefficient: float = 0.0
-
-    playing_style: float = 0.5
-
-    recent_form: float = 0.5
 
     @property
     def goal_difference(self):
@@ -1091,71 +685,3 @@ class TeamStatistics:
         )
 
 
-@dataclass
-class TimeDecayBacktestResult:
-    """
-        Resultat för ett enskilt
-        time-decay-värde.
-    """
-    time_decay: float
-
-    predictions: list[BacktestPrediction]
-    matches_tested: int
-
-    brier_score: float
-    log_loss: float
-    accuracy: float
-
-    uniform_brier_score: float
-    uniform_log_loss: float
-
-    historical_brier_score: float
-    historical_log_loss: float
-
-    calibration: CalibrationResult
-    calibration_1: CalibrationResult
-    calibration_x: CalibrationResult
-    calibration_2: CalibrationResult
-
-    @property
-    def calibration_bins(self):
-        return self.calibration.bins
-
-    @property
-    def ece(self):
-        return self.calibration.ece
-
-
-@dataclass
-class TrainingScopeBacktestResult:
-    """
-        Resultat från ett backtest för en
-        viss omfattning av träningsdata.
-    """
-    training_scope: str
-
-    predictions: list[BacktestPrediction]
-    matches_tested: int
-
-    brier_score: float
-    log_loss: float
-    accuracy: float
-
-    uniform_brier_score: float
-    uniform_log_loss: float
-
-    historical_brier_score: float
-    historical_log_loss: float
-
-    calibration: CalibrationResult
-    calibration_1: CalibrationResult
-    calibration_x: CalibrationResult
-    calibration_2: CalibrationResult
-
-    @property
-    def calibration_bins(self):
-        return self.calibration.bins
-
-    @property
-    def ece(self):
-        return self.calibration.ece

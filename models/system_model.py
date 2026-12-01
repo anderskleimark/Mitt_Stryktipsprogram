@@ -1,5 +1,5 @@
 from models.domains import System
-from mvc import Model
+from models.base_model import Model
 
 
 class SystemModel(Model):

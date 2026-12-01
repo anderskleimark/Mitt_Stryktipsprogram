@@ -19,7 +19,6 @@ class SystemValidator:
     def __init__(self):
         self.full_allowed = 0
         self.half_allowed = 0
-        self.fixed_allowed = self.MATCH_COUNT
         self.frame_values = [""] * self.MATCH_COUNT
         self.key_values = [""] * self.MATCH_COUNT
         self.math_values = [False] * self.MATCH_COUNT
@@ -56,9 +55,9 @@ class SystemValidator:
 
     # Funktion som uppdaterar de matematiska garderingarna för systemet.
     def update_mathematical_values(self, math_values):
-        self.math_values = list(math_values)
+        self.math_values = [bool(value) for value in math_values]
         while len(self.math_values) < self.MATCH_COUNT:
-            self.math_values.append("")
+            self.math_values.append(False)
 
     # Funktion som returnerar antalet helgarderingar.
     def get_full_count(self):
@@ -192,7 +191,7 @@ class SystemValidator:
             and
             self.get_half_count() <= self.half_allowed
             and
-            self.get_fixed_count() <= self.fixed_allowed
+            self.get_fixed_count() <= self.get_fixed_allowed()
         )
 
     # Kontrollerar att alla U-tecken är giltiga.
