@@ -206,14 +206,6 @@ class ProbabilityButton(BaseButton):
         return Style.BUTTON.copy()
 
 
-class RunBacktestButton(BaseButton):
-    def __init__(self, parent=None):
-        super().__init__("Kör backtest", parent)
-
-    def default_style(self):
-        return Style.BUTTON.copy()
-
-
 class SaveButton(BaseButton):
     def __init__(self, parent=None):
         super().__init__("Spara", parent)
@@ -225,14 +217,6 @@ class SaveButton(BaseButton):
 class SaveAsImageButton(BaseButton):
     def __init__(self, parent=None):
         super().__init__("Spara som bild", parent)
-
-    def default_style(self):
-        return Style.BUTTON.copy()
-
-
-class ShowCalibrationButton(BaseButton):
-    def __init__(self, parent=None):
-        super().__init__("Visa kalibrering", parent)
 
     def default_style(self):
         return Style.BUTTON.copy()

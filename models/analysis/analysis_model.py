@@ -55,6 +55,7 @@ class AnalysisModel(Model):
         self._h2h_expectation_cache = {}
         self._model_parameters_cache = {}
         self._calibration_beta_cache = {}
+        self._calibration_prediction_cache = {}
         self._rho_diagnostics = []
 
     # --------------------------------------------------
@@ -463,11 +464,9 @@ class AnalysisModel(Model):
         from models.analysis.probability_calibration_model import (
             ProbabilityCalibrationModel
         )
-        from models.domains import BacktestPrediction
-
         cache_key = (
             season.competition.country.id,
-            reference_date,
+            season.start_year,
             calibration_years,
             min_calibration_matches,
             time_decay,
@@ -525,42 +524,21 @@ class AnalysisModel(Model):
                 ):
                     continue
 
-                try:
-                    analysis = self.analyze_match(
-                        season=match.season,
-                        home_team=match.home_team,
-                        away_team=match.away_team,
-                        reference_date=match.match_date,
-                        time_decay=time_decay,
-                        history_years=history_years,
-                        training_scope=training_scope,
-                        form_match_count=form_match_count,
-                        form_weight=form_weight,
-                        calculate_form=form_weight != 0.0,
-                        h2h_match_count=h2h_match_count,
-                        h2h_weight=h2h_weight,
-                        calculate_h2h=h2h_weight != 0.0,
-                        rho_mode=rho_mode,
-                        home_advantage_mode=home_advantage_mode,
-                        calibrate_probabilities=False
-                    )
-                except ValueError:
-                    continue
-
-                result = analysis.odds_analysis.match_result
-
-                predictions.append(
-                    BacktestPrediction(
-                        match_date=match.match_date,
-                        home_team=match.home_team,
-                        away_team=match.away_team,
-                        probability_1=result["1"].probability,
-                        probability_x=result["X"].probability,
-                        probability_2=result["2"].probability,
-                        actual_result=match.result_1x2,
-                        home_advantage=analysis.home_advantage
-                    )
+                prediction = self._get_calibration_prediction(
+                    match=match,
+                    time_decay=time_decay,
+                    history_years=history_years,
+                    training_scope=training_scope,
+                    form_match_count=form_match_count,
+                    form_weight=form_weight,
+                    h2h_match_count=h2h_match_count,
+                    h2h_weight=h2h_weight,
+                    rho_mode=rho_mode,
+                    home_advantage_mode=home_advantage_mode
                 )
+
+                if prediction is not None:
+                    predictions.append(prediction)
 
         if (
             not predictions
@@ -572,6 +550,83 @@ class AnalysisModel(Model):
 
         self._calibration_beta_cache[cache_key] = beta
         return beta
+
+
+    def _get_calibration_prediction(
+        self,
+        *,
+        match,
+        time_decay,
+        history_years,
+        training_scope,
+        form_match_count,
+        form_weight,
+        h2h_match_count,
+        h2h_weight,
+        rho_mode,
+        home_advantage_mode
+    ):
+        """
+            Skapar en okalibrerad historisk prognos för kalibrering.
+
+            Samma match och samma modellinställningar ger alltid samma
+            prognos. Prognosen cachas därför och kan återanvändas när
+            kalibreringsfönster för olika säsonger överlappar.
+        """
+        from models.domains import BacktestPrediction
+
+        cache_key = (
+            match.id,
+            time_decay,
+            history_years,
+            training_scope,
+            form_match_count,
+            form_weight,
+            h2h_match_count,
+            h2h_weight,
+            rho_mode,
+            home_advantage_mode
+        )
+
+        if cache_key in self._calibration_prediction_cache:
+            return self._calibration_prediction_cache[cache_key]
+
+        try:
+            analysis = self.analyze_match(
+                season=match.season,
+                home_team=match.home_team,
+                away_team=match.away_team,
+                reference_date=match.match_date,
+                time_decay=time_decay,
+                history_years=history_years,
+                training_scope=training_scope,
+                form_match_count=form_match_count,
+                form_weight=form_weight,
+                calculate_form=form_weight != 0.0,
+                h2h_match_count=h2h_match_count,
+                h2h_weight=h2h_weight,
+                calculate_h2h=h2h_weight != 0.0,
+                rho_mode=rho_mode,
+                home_advantage_mode=home_advantage_mode,
+                calibrate_probabilities=False
+            )
+        except ValueError:
+            prediction = None
+        else:
+            result = analysis.odds_analysis.match_result
+            prediction = BacktestPrediction(
+                match_date=match.match_date,
+                home_team=match.home_team,
+                away_team=match.away_team,
+                probability_1=result["1"].probability,
+                probability_x=result["X"].probability,
+                probability_2=result["2"].probability,
+                actual_result=match.result_1x2,
+                home_advantage=analysis.home_advantage
+            )
+
+        self._calibration_prediction_cache[cache_key] = prediction
+        return prediction
 
     def _get_model_matches(
         self,
@@ -739,6 +794,7 @@ class AnalysisModel(Model):
         self._h2h_expectation_cache.clear()
         self._model_parameters_cache.clear()
         self._calibration_beta_cache.clear()
+        self._calibration_prediction_cache.clear()
 
     def get_season_statistics(self, season_id, reference_date=None):
         """

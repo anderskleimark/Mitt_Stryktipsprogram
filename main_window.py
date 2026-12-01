@@ -5,7 +5,6 @@ from PySide6.QtGui import QAction
 from PySide6.QtWidgets import QMainWindow, QStackedWidget
 
 from controllers.analysis_controller import AnalysisController
-from controllers.backtest_controller import BacktestController
 from controllers.bet_controller import BetController
 from controllers.competition_controller import CompetitionController
 from controllers.coupon_controller import CouponController
@@ -27,7 +26,6 @@ from models.soccer_model import SoccerModel
 from models.system_model import SystemModel
 from models.team_model import TeamModel
 from views.about_view import AboutView
-from views.backtest.backtest_view import BacktestView
 from views.bet_view import BetView
 from views.competition_view import CompetitionView
 from views.coupon_analysis_view import CouponAnalysisView
@@ -93,10 +91,6 @@ class MainWindow(QMainWindow):
         self.create_models()
         self.create_controllers()
 
-        # Menyåtgärder som används för navigering.
-        # Dessa kan inaktiveras medan ett backtest körs.
-        self.navigation_actions = []
-
         self.create_menu_system()
 
         self.setCentralWidget(
@@ -120,7 +114,6 @@ class MainWindow(QMainWindow):
 
         file_menu.addAction(import_matches_action)
 
-        self.navigation_actions.append(import_matches_action)
         file_menu.addSeparator()
 
         exit_action = QAction(
@@ -188,12 +181,6 @@ class MainWindow(QMainWindow):
             "coupon_analysis_view"
         )
 
-        self.add_view_action(
-            analyze_menu,
-            "Backtest",
-            "backtest_view"
-        )
-
         # Inställningsmenyn
         setting_menu = menu_bar.addMenu("Inställningar")
 
@@ -228,7 +215,6 @@ class MainWindow(QMainWindow):
         self.views["competition_view"] = CompetitionView()
         self.views["match_analysis_view"] = MatchAnalysisView()
         self.views["coupon_analysis_view"] = CouponAnalysisView()
-        self.views["backtest_view"] = BacktestView()
         self.views["setting_view"] = SettingView()
 
         for view in self.views.values():
@@ -326,13 +312,6 @@ class MainWindow(QMainWindow):
             main_window=self
         )
 
-        self.backtest_controller = BacktestController(
-            view=self.views["backtest_view"],
-            competition_model=self.competition_model,
-            soccer_model=self.soccer_model,
-            main_window=self
-        )
-
         self.match_import_controller = MatchImportController(
             view=self,
             competition_model=self.competition_model
@@ -365,22 +344,7 @@ class MainWindow(QMainWindow):
 
         menu.addAction(action)
 
-        self.navigation_actions.append(action)
-
         return action
-
-    def set_navigation_enabled(
-        self,
-        enabled
-    ):
-        """
-            Aktiverar eller inaktiverar navigeringen
-            i applikationens menyer.
-
-            Arkiv -> Avsluta påverkas inte.
-        """
-        for action in self.navigation_actions:
-            action.setEnabled(enabled)
 
     def apply_font(
         self,

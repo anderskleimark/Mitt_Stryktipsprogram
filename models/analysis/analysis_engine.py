@@ -380,12 +380,7 @@ class AnalysisEngine:
             )
         )
 
-        print(
-            f"{statistics.team.team_name}: "
-            f"attack={attack:.4f}, "
-            f"defence={defence:.4f}, "
-            f"style={statistics.playing_style:.4f}"
-        )
+       
 
     @staticmethod
     def _calculate_playing_style(

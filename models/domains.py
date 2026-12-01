@@ -69,35 +69,6 @@ class BacktestPrediction:
 
 
 @dataclass
-class BacktestResult:
-    predictions: list[BacktestPrediction]
-    matches_tested: int
-
-    brier_score: float
-    log_loss: float
-    accuracy: float
-
-    uniform_brier_score: float
-    uniform_log_loss: float
-
-    historical_brier_score: float
-    historical_log_loss: float
-
-    calibration: CalibrationResult
-    calibration_1: CalibrationResult
-    calibration_x: CalibrationResult
-    calibration_2: CalibrationResult
-
-    @property
-    def calibration_bins(self):
-        return self.calibration.bins
-
-    @property
-    def ece(self):
-        return self.calibration.ece
-
-
-@dataclass
 class Bet:
     """
         Representerar ett spelat stryktips-
@@ -135,103 +106,6 @@ class BetDetails:
 
 
 @dataclass
-class CalibrationBin:
-    """
-        Innehåller resultat för ett intervall i modellens kalibreringstest.
-    """
-    lower_bound: float
-    upper_bound: float
-
-    average_probability: float
-    actual_frequency: float
-
-    observations: int
-
-    @property
-    def calibration_error(self):
-        """
-            Returnerar skillnaden mellan faktisk
-            frekvens och modellens sannolikhet.
-        """
-        return self.actual_frequency - self.average_probability
-
-
-@dataclass
-class CalibrationModelBacktestResult:
-    """
-        Resultat från jämförelse av olika
-        kalibreringsmodeller.
-    """
-    calibration_model: str
-    calibration_model_label: str
-
-    beta: float
-    training_matches: int
-    training_seasons: int
-
-    predictions: list[BacktestPrediction]
-    matches_tested: int
-
-    brier_score: float
-    log_loss: float
-    accuracy: float
-
-    uniform_brier_score: float
-    uniform_log_loss: float
-
-    historical_brier_score: float
-    historical_log_loss: float
-
-    calibration: CalibrationResult
-    calibration_1: CalibrationResult
-    calibration_x: CalibrationResult
-    calibration_2: CalibrationResult
-
-    @property
-    def calibration_bins(self):
-        return self.calibration.bins
-
-    @property
-    def ece(self):
-        return self.calibration.ece
-
-
-@dataclass
-class FinalValidationBacktestResult:
-    """Slutresultat för den låsta produktionsmodellen över flera säsonger."""
-    test_seasons: int
-    end_season_name: str
-    calibrated_matches: int
-    min_training_matches: int
-    max_training_matches: int
-
-    predictions: list[BacktestPrediction]
-    matches_tested: int
-
-    brier_score: float
-    log_loss: float
-    accuracy: float
-
-    uniform_brier_score: float
-    uniform_log_loss: float
-
-    historical_brier_score: float
-    historical_log_loss: float
-
-    calibration: CalibrationResult
-    calibration_1: CalibrationResult
-    calibration_x: CalibrationResult
-    calibration_2: CalibrationResult
-
-    @property
-    def calibration_bins(self):
-        return self.calibration.bins
-
-    @property
-    def ece(self):
-        return self.calibration.ece
-
-@dataclass
 class MatchOdds:
     """
         Representerar bookmaker- och marknadsodds
@@ -265,49 +139,6 @@ class MatchOdds:
     average_closing_away: float | None = None
 
     source: str | None = None
-
-
-@dataclass
-class MinCalibrationMatchesBacktestResult:
-    """
-        Sammanlagt flerårsresultat för en miniminivå
-        av antal kalibreringsmatcher.
-    """
-    min_calibration_matches: int
-    test_seasons: int
-    calibrated_matches: int
-    min_training_matches: int
-    max_training_matches: int
-
-    predictions: list[BacktestPrediction]
-    matches_tested: int
-
-    brier_score: float
-    log_loss: float
-    accuracy: float
-
-    uniform_brier_score: float
-    uniform_log_loss: float
-
-    historical_brier_score: float
-    historical_log_loss: float
-
-    calibration: CalibrationResult
-    calibration_1: CalibrationResult
-    calibration_x: CalibrationResult
-    calibration_2: CalibrationResult
-
-    @property
-    def ece(self):
-        return self.calibration.ece
-
-@dataclass
-class CalibrationResult:
-    """
-        Innehåller resultatet från ett kalibreringstest.
-    """
-    bins: list[CalibrationBin]
-    ece: float
 
 
 @dataclass
@@ -524,39 +355,6 @@ class DixonColesParameters:
 
 
 @dataclass
-class FormBacktestResult:
-    form_match_count: int
-    form_weight: float
-    test_seasons: int
-
-    predictions: list[BacktestPrediction]
-    matches_tested: int
-
-    brier_score: float
-    log_loss: float
-    accuracy: float
-
-    uniform_brier_score: float
-    uniform_log_loss: float
-
-    historical_brier_score: float
-    historical_log_loss: float
-
-    calibration: CalibrationResult
-    calibration_1: CalibrationResult
-    calibration_x: CalibrationResult
-    calibration_2: CalibrationResult
-
-    @property
-    def calibration_bins(self):
-        return self.calibration.bins
-
-    @property
-    def ece(self):
-        return self.calibration.ece
-
-
-@dataclass
 class FormExpectation:
     """
         Förväntade mål för hemma- och bortalag
@@ -591,41 +389,6 @@ class HeadToHeadStatistics:
     away_draws: int
     away_losses: int
     away_score: str
-
-
-@dataclass
-class HistoryYearsBacktestResult:
-    """
-        Resultat från ett backtest
-        för en viss historiklängd.
-    """
-    history_years: int
-
-    predictions: list[BacktestPrediction]
-    matches_tested: int
-
-    brier_score: float
-    log_loss: float
-    accuracy: float
-
-    uniform_brier_score: float
-    uniform_log_loss: float
-
-    historical_brier_score: float
-    historical_log_loss: float
-
-    calibration: CalibrationResult
-    calibration_1: CalibrationResult
-    calibration_x: CalibrationResult
-    calibration_2: CalibrationResult
-
-    @property
-    def calibration_bins(self):
-        return self.calibration.bins
-
-    @property
-    def ece(self):
-        return self.calibration.ece
 
 
 @dataclass
@@ -1091,71 +854,3 @@ class TeamStatistics:
         )
 
 
-@dataclass
-class TimeDecayBacktestResult:
-    """
-        Resultat för ett enskilt
-        time-decay-värde.
-    """
-    time_decay: float
-
-    predictions: list[BacktestPrediction]
-    matches_tested: int
-
-    brier_score: float
-    log_loss: float
-    accuracy: float
-
-    uniform_brier_score: float
-    uniform_log_loss: float
-
-    historical_brier_score: float
-    historical_log_loss: float
-
-    calibration: CalibrationResult
-    calibration_1: CalibrationResult
-    calibration_x: CalibrationResult
-    calibration_2: CalibrationResult
-
-    @property
-    def calibration_bins(self):
-        return self.calibration.bins
-
-    @property
-    def ece(self):
-        return self.calibration.ece
-
-
-@dataclass
-class TrainingScopeBacktestResult:
-    """
-        Resultat från ett backtest för en
-        viss omfattning av träningsdata.
-    """
-    training_scope: str
-
-    predictions: list[BacktestPrediction]
-    matches_tested: int
-
-    brier_score: float
-    log_loss: float
-    accuracy: float
-
-    uniform_brier_score: float
-    uniform_log_loss: float
-
-    historical_brier_score: float
-    historical_log_loss: float
-
-    calibration: CalibrationResult
-    calibration_1: CalibrationResult
-    calibration_x: CalibrationResult
-    calibration_2: CalibrationResult
-
-    @property
-    def calibration_bins(self):
-        return self.calibration.bins
-
-    @property
-    def ece(self):
-        return self.calibration.ece
