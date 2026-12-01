@@ -9,7 +9,6 @@ from controllers.bet_controller import BetController
 from controllers.competition_controller import CompetitionController
 from controllers.coupon_controller import CouponController
 from controllers.coupon_analysis_controller import CouponAnalysisController
-from controllers.create_own_system_controller import CreateOwnSystemController
 from controllers.main_controller import MainController
 from controllers.match_import_controller import MatchImportController
 from controllers.setting_controller import SettingController
@@ -22,7 +21,6 @@ from models.competition_model import CompetitionModel
 from models.country_model import CountryModel
 from models.coupon_model import CouponModel
 from models.coupon_analysis_model import CouponAnalysisModel
-from models.create_own_system_model import CreateOwnSystemModel
 from models.setting_model import SettingModel
 from models.soccer_model import SoccerModel
 from models.system_model import SystemModel
@@ -32,7 +30,6 @@ from views.bet_view import BetView
 from views.competition_view import CompetitionView
 from views.coupon_analysis_view import CouponAnalysisView
 from views.coupon_view import CouponView
-from views.create_own_system_view import CreateOwnSystemView
 from views.match_analysis_view import MatchAnalysisView
 from views.setting_view import SettingView
 from views.start_view import StartView
@@ -153,12 +150,6 @@ class MainWindow(QMainWindow):
             "bet_view"
         )
 
-        self.add_view_action(
-            tools_menu,
-            "Skapa ditt eget tipssystem",
-            "create_own_system_view"
-        )
-
         # Meny med tävlingar/ligor.
         competition_menu = menu_bar.addMenu("Tävlingar/ligor")
 
@@ -213,7 +204,6 @@ class MainWindow(QMainWindow):
         self.views["coupon_view"] = CouponView()
         self.views["system_view"] = SystemView()
         self.views["bet_view"] = BetView()
-        self.views["create_own_system_view"] = CreateOwnSystemView()
         self.views["competition_view"] = CompetitionView()
         self.views["match_analysis_view"] = MatchAnalysisView()
         self.views["coupon_analysis_view"] = CouponAnalysisView()
@@ -230,7 +220,6 @@ class MainWindow(QMainWindow):
         self.system_model = SystemModel(self.database)
         self.bet_model = BetModel(self.database)
 
-        self.create_own_system_model = CreateOwnSystemModel()
         self.competition_model = CompetitionModel(self.database)
         self.soccer_model = SoccerModel(self.database)
 
@@ -268,17 +257,6 @@ class MainWindow(QMainWindow):
             coupon_model=self.coupon_model,
             system_model=self.system_model,
             view=self.views["bet_view"]
-        )
-
-        self.create_own_system_controller = (
-            CreateOwnSystemController(
-                create_own_system_model=(
-                    self.create_own_system_model
-                ),
-                view=self.views[
-                    "create_own_system_view"
-                ]
-            )
         )
 
         self.competition_controller = (

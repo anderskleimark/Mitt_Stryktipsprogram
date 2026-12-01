@@ -21,7 +21,6 @@ class MainController(Controller):
             "coupon_view": view.coupon_controller,
             "system_view": view.system_controller,
             "bet_view": view.bet_controller,
-            "create_own_system_view": view.create_own_system_controller,
             "competition_view": view.competition_controller,
             "match_analysis_view": view.analysis_controller,
             "coupon_analysis_view": view.coupon_analysis_controller,

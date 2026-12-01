@@ -126,14 +126,6 @@ class CopyDiagramButton(BaseButton):
         return Style.BUTTON.copy()
 
 
-class CreateSystemButton(BaseButton):
-    def __init__(self, parent=None):
-        super().__init__("Skapa system", parent)
-
-    def default_style(self):
-        return Style.BUTTON.copy()
-
-
 class DeleteButton(BaseButton):
     def __init__(self, parent=None):
         super().__init__("Radera", parent)
