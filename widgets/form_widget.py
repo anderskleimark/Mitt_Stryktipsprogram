@@ -1,4 +1,5 @@
 from PySide6.QtCore import Qt
+from PySide6.QtGui import QColor
 from PySide6.QtWidgets import QLabel, QTableWidgetItem, QWidget
 
 from misc.base_table_widget import BaseTableWidget
@@ -6,138 +7,70 @@ from widgets.base_widget import BaseWidget
 
 
 class FormWidget(BaseWidget):
-    """
-        Widget för att visa form.
-    """
-
-    FORM_LABEL = "Form"
-    HOME_TEAM = "Hemmalag"
-    AWAY_TEAM = "Bortalag"
-    RESULT = "Resultat"
-    DATE = "Datum"
-
-    HOME_TEAM_COLUMN = 0
-    AWAY_TEAM_COLUMN = 1
-    DATE_COLUMN = 2
-    RESULT_COLUMN = 3
+    """Visar senaste matcher ur respektive lags perspektiv."""
 
     def __init__(self):
-        """
-            Initierar widgeten för visning av form / de senaste matcherna.
-        """
         super().__init__()
-
-        self.create_widgets()
-        self.create_layout()
-
-    # --------------------------------------------------
-    # Uppbyggnad
-    # --------------------------------------------------
-
-    def create_widgets(self):
-        """
-            Skapar widgetens innehåll.
-        """
-        self.form_label = QLabel(self.FORM_LABEL)
-        self.form_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-
-        self.table_widget = QWidget()
-        self.create_tables()
-
-    def create_tables(self):
-        headers = [
-            self.HOME_TEAM,
-            self.AWAY_TEAM,
-            self.DATE,
-            self.RESULT
-        ]
-        self.home_team_table = BaseTableWidget(
-            headers=headers,
-            readonly=True,
-            selection=False
-        )
-        self.away_team_table = BaseTableWidget(headers=headers, readonly=True, selection=False)
-
-        for table in (self.home_team_table, self.away_team_table):
-            table.set_wide_columns(
-                [self.HOME_TEAM_COLUMN, self.AWAY_TEAM_COLUMN])
-            table.set_narrow_columns([self.DATE_COLUMN, self.RESULT_COLUMN])
-
-    def create_layout(self):
         layout = self.create_vertical_layout(parent=self)
-        layout.addWidget(self.form_label)
-
-        self.table_layout = self.create_horizontal_layout(
-            parent=self.table_widget
-        )
-
-        self.table_layout.addWidget(self.home_team_table)
-        self.table_layout.addWidget(self.away_team_table)
-
-        layout.addWidget(self.table_widget)
-
-    # --------------------------------------------------
-    # Visa analys
-    # --------------------------------------------------
+        layout.addWidget(QLabel('Form – senaste färdigspelade matcher i vald säsong'))
+        panels = QWidget()
+        panel_layout = self.create_horizontal_layout(parent=panels)
+        self.panels = []
+        for name in ('Hemmalag', 'Bortalag'):
+            panel = QWidget()
+            column = self.create_vertical_layout(parent=panel)
+            title = QLabel(name)
+            title.setTextFormat(Qt.TextFormat.PlainText)
+            title.setWordWrap(True)
+            summary = QLabel('Ingen analys')
+            summary.setWordWrap(True)
+            table = BaseTableWidget(headers=('Datum', 'Motståndare', 'Plan', 'Mål', 'V/O/F'),
+                                    readonly=True, selection=False)
+            table.verticalHeader().hide()
+            table.set_wide_column(1)
+            table.set_narrow_columns((0, 2, 3, 4))
+            for widget in (title, summary, table):
+                column.addWidget(widget)
+            panel_layout.addWidget(panel, 1)
+            self.panels.append((title, summary, table))
+        layout.addWidget(panels)
 
     def show_analysis(self, analysis):
-        """
-            Visar matcherna som används för formberäkningen.
-        """
-        self.fill_table(
-            self.home_team_table,
-            analysis.home_form_matches
-        )
-
-        self.fill_table(
-            self.away_team_table,
-            analysis.away_form_matches
-        )
-
-    def fill_table(self, table, matches):
-        """
-            Fyller en tabell med formmatcher.
-        """
-        table.setRowCount(len(matches))
-
-        for row, match in enumerate(matches):
-            table.setItem(
-                row,
-                self.HOME_TEAM_COLUMN,
-                QTableWidgetItem(match.home_team.display_name)
-            )
-
-            table.setItem(
-                row,
-                self.AWAY_TEAM_COLUMN,
-                QTableWidgetItem(match.away_team.display_name)
-            )
-
-            table.setItem(
-                row,
-                self.DATE_COLUMN,
-                QTableWidgetItem(
-                    f"{match.match_date.day}/{match.match_date.month}"
-                )
-            )
-
-            table.setItem(
-                row,
-                self.RESULT_COLUMN,
-                QTableWidgetItem(
-                    f"{match.home_score} - {match.away_score}"
-                )
-            )
-
-            table.center_columns([self.RESULT_COLUMN])
-
-    # --------------------------------------------------
-    # Tillstånd
-    # --------------------------------------------------
+        for panel, stats, matches in zip(
+            self.panels, (analysis.home_statistics, analysis.away_statistics),
+            (analysis.home_form_matches, analysis.away_form_matches)
+        ):
+            title, summary, table = panel
+            title.setText(stats.team.display_name)
+            table.setRowCount(len(matches))
+            counts = dict.fromkeys(('V', 'O', 'F'), 0)
+            for row, match in enumerate(matches):
+                home = match.home_team.id == stats.team.id
+                opponent = match.away_team if home else match.home_team
+                gf, ga = ((match.home_score, match.away_score) if home
+                          else (match.away_score, match.home_score))
+                result = 'V' if gf > ga else 'O' if gf == ga else 'F'
+                counts[result] += 1
+                values = (match.match_date.strftime('%d/%m/%y'), opponent.display_name,
+                          'H' if home else 'B', f'{gf} – {ga}', result)
+                for col, value in enumerate(values):
+                    item = QTableWidgetItem(value)
+                    if col != 1:
+                        item.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
+                    if col == 4:
+                        item.setForeground(QColor({'V': '#86d9a1', 'O': '#e4cf8a',
+                                                  'F': '#f2a0a0'}[result]))
+                    table.setItem(row, col, item)
+            points = 3 * counts['V'] + counts['O']
+            summary.setText(f"{len(matches)} matcher · {counts['V']} V / {counts['O']} O / "
+                            f"{counts['F']} F · {points} poäng" if matches else 'Inga formmatcher')
+            table.setFixedHeight(table.horizontalHeader().height() +
+                                 max(1, len(matches)) * table.verticalHeader().defaultSectionSize()
+                                 + 2 * table.frameWidth() + 4)
 
     def clear_analysis(self):
-        """
-            Tömmer formtabellerna.
-        """
-        self.home_team_table.setRowCount(0)
-        self.away_team_table.setRowCount(0)
+        for (title, summary, table), name in zip(self.panels, ('Hemmalag', 'Bortalag')):
+            title.setText(name)
+            summary.setText('Ingen analys')
+            table.setRowCount(0)
+            table.setFixedHeight(table.horizontalHeader().height() + 8)
