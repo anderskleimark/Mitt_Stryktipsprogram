@@ -34,6 +34,7 @@ class FormWidget(BaseWidget):
             panel_layout.addWidget(panel, 1)
             self.panels.append((title, summary, table))
         layout.addWidget(panels)
+        layout.addSpacing(24)
 
     def show_analysis(self, analysis):
         for panel, stats, matches in zip(

@@ -9,6 +9,8 @@ from widgets.base_widget import BaseWidget
 class MatchStatisticsWidget(BaseWidget):
     """Jämför lagens historiska statistik i samma tabell."""
 
+    SECTION_SPACING = 24
+
     METRICS = (
         'Spelade matcher', 'Vinster', 'Oavgjorda', 'Förluster',
         'Poäng per match', 'Gjorda mål per match', 'Insläppta mål per match',
@@ -28,9 +30,11 @@ class MatchStatisticsWidget(BaseWidget):
             ('Statistik', 'Hemma: totalt', 'Hemma: hemma',
              'Borta: totalt', 'Borta: borta'), len(self.METRICS))
         layout.addWidget(self.comparison_table)
+        layout.addSpacing(self.SECTION_SPACING)
         layout.addWidget(QLabel('Inbördes möten – tillgänglig historik, båda spelplatserna'))
         self.h2h_table = self.create_table(('Lag', 'Sp', 'V', 'O', 'F', 'Mål'), 2)
         layout.addWidget(self.h2h_table)
+        layout.addSpacing(self.SECTION_SPACING)
         self.clear_analysis()
 
     @staticmethod
