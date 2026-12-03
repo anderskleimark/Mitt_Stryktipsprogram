@@ -278,6 +278,7 @@ class MatchAnalysis:
     # Matcher som används för formberäkningen.
     home_form_matches: list[SoccerMatch]
     away_form_matches: list[SoccerMatch]
+    goal_profiles: tuple = ()
 
 
 @dataclass

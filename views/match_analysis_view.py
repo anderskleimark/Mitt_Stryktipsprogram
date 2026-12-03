@@ -38,6 +38,7 @@ class MatchAnalysisView(View):
     # --------------------------------------------------
 
     ANALYSIS_PAGE_SPACING = 1
+    ANALYSIS_SIDE_PADDING = 20
 
     def __init__(self):
         """
@@ -116,6 +117,12 @@ class MatchAnalysisView(View):
         layout = self.create_vertical_layout(
             parent=self.analysis_widget,
             spacing=self.ANALYSIS_PAGE_SPACING
+        )
+        layout.setContentsMargins(
+            self.ANALYSIS_SIDE_PADDING,
+            0,
+            self.ANALYSIS_SIDE_PADDING,
+            0
         )
 
         self.statistics_widget = MatchStatisticsWidget()

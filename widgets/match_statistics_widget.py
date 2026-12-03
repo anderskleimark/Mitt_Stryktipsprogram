@@ -3,6 +3,7 @@ from PySide6.QtGui import QColor
 from PySide6.QtWidgets import QLabel, QTableWidgetItem
 
 from misc.base_table_widget import BaseTableWidget
+from models.analysis.playing_style import style_index, style_label
 from widgets.base_widget import BaseWidget
 
 
@@ -15,6 +16,7 @@ class MatchStatisticsWidget(BaseWidget):
         'Spelade matcher', 'Vinster', 'Oavgjorda', 'Förluster',
         'Poäng per match', 'Gjorda mål per match', 'Insläppta mål per match',
         'Målskillnad', 'Vinstandel (%)',
+        'Totalt mål/match', 'Över 2,5 mål (%)', 'Under 1,5 mål (%)', 'Spelstil (målprofil)',
     )
 
     def __init__(self, parent=None):
@@ -79,6 +81,27 @@ class MatchStatisticsWidget(BaseWidget):
         self._fill(self.comparison_table, zip(
             self.METRICS, self._values(home), self._values(home, 'home_'),
             self._values(away), self._values(away, 'away_')))
+        for col, (own, league) in enumerate(analysis.goal_profiles, 1):
+            index = style_index(own, league)
+            values = (f'{own.total:.2f}', f'{100 * own.over:.0f}',
+                      f'{100 * own.under:.0f}') if own else ('–',) * 3
+            for row, value in enumerate((*values, style_label(index)), 9):
+                item = QTableWidgetItem(value)
+                item.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
+                if row == 12:
+                    colors = {'Mycket offensiv': '#58c77b', 'Offensiv': '#86b969',
+                              'Defensiv': '#e6a23c', 'Mycket defensiv': '#ed7777'}
+                    if value in colors:
+                        item.setForeground(QColor(colors[value]))
+                    item.setToolTip('Målbaserad profil, inte taktisk analys. ' +
+                                    (f'Index: {index:+.1f}' if index is not None else
+                                     'Otillräckligt matchunderlag'))
+                self.comparison_table.setItem(row, col, item)
+        for row in range(9, len(self.METRICS)):
+            self.comparison_table.setItem(row, 0, QTableWidgetItem(self.METRICS[row]))
+            for col in range(1, 5):
+                if self.comparison_table.item(row, col) is None:
+                    self.comparison_table.setItem(row, col, QTableWidgetItem('–'))
         for row, color in ((1, '#86d9a1'), (2, '#e4cf8a'), (3, '#f2a0a0')):
             for col in range(1, 5):
                 self.comparison_table.item(row, col).setForeground(QColor(color))

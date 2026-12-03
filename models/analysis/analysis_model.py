@@ -2,6 +2,7 @@ from datetime import date
 
 from models.domains import HeadToHeadStatistics, MatchAnalysis, TeamStatistics
 from models.base_model import Model
+from models.analysis.playing_style import compare_profiles
 
 
 class AnalysisModel(Model):
@@ -131,6 +132,9 @@ class AnalysisModel(Model):
         home_matches = team_matches(home_team)
         away_matches = team_matches(away_team)
         return MatchAnalysis(
+            goal_profiles=tuple(compare_profiles(matches, team.id, venue)
+                                for team, venue in ((home_team, ""), (home_team, "home"),
+                                                    (away_team, ""), (away_team, "away"))),
             home_statistics=self.create_team_statistics(home_team, season, home_matches),
             away_statistics=self.create_team_statistics(away_team, season, away_matches),
             h2h_statistics=self.get_head_to_head_statistics(
